@@ -18,7 +18,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "pytest-asyncio>=0.23", "fakeredis==2.40.0"]
+dev = ["pytest>=8", "pytest-asyncio>=0.23", "fakeredis==2.41.0"]
 
 [project.scripts]
 octo-async-worker = "octo_async_worker.cli:main"
