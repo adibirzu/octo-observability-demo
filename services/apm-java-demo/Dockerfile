@@ -14,7 +14,7 @@
 ###############################################################################
 
 # ── Builder ─────────────────────────────────────────────────────────────────
-FROM docker.io/library/maven:3.9-eclipse-temurin-21 AS builder
+FROM docker.io/library/maven:3.9-eclipse-temurin-26 AS builder
 WORKDIR /build
 COPY services/apm-java-demo/pom.xml /build/pom.xml
 # Pre-fetch deps (cache layer)
