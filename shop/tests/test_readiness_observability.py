@@ -28,11 +28,7 @@ def test_shop_ready_reports_logging_configuration() -> None:
     ]
 
     assert ready_functions
-    return_dicts = [
-        node.value
-        for node in ast.walk(ready_functions[0])
-        if isinstance(node, ast.Return)
-    ]
+    return_dicts = [node for node in ast.walk(ready_functions[0]) if isinstance(node, ast.Dict)]
     ready_keys = set().union(*(_dict_literal_keys(node) for node in return_dicts))
 
     assert "apm_configured" in ready_keys

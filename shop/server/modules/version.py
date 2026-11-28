@@ -27,8 +27,8 @@ router = APIRouter(tags=["meta"])
 async def version() -> dict[str, Any]:
     return {
         "service": os.getenv("APP_NAME", "octo-drone-shop"),
-        "image_tag": os.getenv("APP_IMAGE_TAG", "unknown"),
-        "git_sha": os.getenv("GIT_SHA", "unknown"),
+        "image_tag": os.getenv("BUILD_VERSION") or os.getenv("APP_IMAGE_TAG") or "unknown",
+        "git_sha": os.getenv("SOURCE_COMMIT") or os.getenv("GIT_SHA") or "unknown",
         "schema_version": os.getenv("SCHEMA_VERSION", "unknown"),
         "environment": os.getenv("ENVIRONMENT", "unknown"),
     }

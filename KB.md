@@ -113,3 +113,9 @@ Add an entry after every error that needed investigation and a fix. Use the next
 - Per-object 404/409 delete races are logged and skipped; other API failures stop the pass. Stress-runner release labels make its objects selectable without changing its immutable Deployment selector.
 - Recheck hard-link count immediately before unlink. Registry policy ownership requirements must remain true, and only an exact instance-principal prefix identifies an instance creator.
 - Verification: additional Gemini review findings have failing-before tests for all changed behaviors.
+
+## Gateway Go vet rejects dynamic format strings
+
+- Symptom: `go vet ./...` rejects non-constant format strings when database errors are wrapped with `fmt.Errorf`.
+- Fix: construct errors with `errors.New` when no formatting is intended.
+- Verification: run `go vet ./...` and `go test ./...` in `shop/services/workflow-gateway`.

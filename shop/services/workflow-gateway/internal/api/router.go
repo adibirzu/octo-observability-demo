@@ -22,8 +22,8 @@ type Router struct {
 	service   *workflows.Service
 	telemetry *telemetry.Telemetry
 
-	requestsTotal    *prometheus.CounterVec
-	requestDuration  *prometheus.HistogramVec
+	requestsTotal   *prometheus.CounterVec
+	requestDuration *prometheus.HistogramVec
 }
 
 func New(cfg config.Config, service *workflows.Service, tel *telemetry.Telemetry) *Router {
@@ -53,6 +53,7 @@ func (r *Router) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.Handle("/metrics", promhttp.Handler())
 	mux.Handle("/health", r.instrument("health", http.HandlerFunc(r.handleHealth)))
+	mux.Handle("/ready", r.instrument("ready", http.HandlerFunc(r.handleReady)))
 	mux.Handle("/api/workflows/catalog", r.instrument("catalog", http.HandlerFunc(r.handleCatalog)))
 	mux.Handle("/api/workflows/overview", r.instrument("overview", http.HandlerFunc(r.handleOverview)))
 	mux.Handle("/api/components/snapshots", r.instrument("components", http.HandlerFunc(r.handleComponents)))
@@ -99,19 +100,19 @@ func (r *Router) withCORS(next http.Handler) http.Handler {
 }
 
 func (r *Router) handleHealth(w http.ResponseWriter, req *http.Request) {
+	writeJSON(w, http.StatusOK, map[string]any{"status": "ok"})
+}
+
+func (r *Router) handleReady(w http.ResponseWriter, req *http.Request) {
 	ctx, cancel := context.WithTimeout(req.Context(), 5*time.Second)
 	defer cancel()
 	err := r.service.Store().Ping(ctx)
 	if err != nil {
-		writeJSON(w, http.StatusServiceUnavailable, map[string]any{"status": "error", "error": err.Error()})
+		telemetry.Log(req.Context(), "error", "readiness database check failed", nil)
+		writeJSON(w, http.StatusServiceUnavailable, map[string]any{"status": "error", "error": "database_unavailable"})
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{
-		"status":               "ok",
-		"service":              r.cfg.ServiceName,
-		"selectai_configured":  r.cfg.SelectAIProfileName != "",
-		"faulty_query_enabled": r.cfg.WorkflowFaultyQuery,
-	})
+	writeJSON(w, http.StatusOK, map[string]any{"status": "ok"})
 }
 
 func (r *Router) handleCatalog(w http.ResponseWriter, req *http.Request) {
@@ -129,8 +130,14 @@ func (r *Router) handleOverview(w http.ResponseWriter, req *http.Request) {
 	}
 	payload, err := r.service.Overview(req.Context())
 	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]any{"error": err.Error()})
+		telemetry.Log(req.Context(), "error", "overview database operation failed", nil)
+		writeJSON(w, http.StatusInternalServerError, map[string]any{"error": "database_error"})
 		return
+	}
+	if scheduler, ok := payload["scheduler"].(map[string]any); ok {
+		if message, ok := scheduler["last_error"].(string); ok && message != "" {
+			scheduler["last_error"] = "workflow_failed"
+		}
 	}
 	writeJSON(w, http.StatusOK, payload)
 }
@@ -143,7 +150,8 @@ func (r *Router) handleComponents(w http.ResponseWriter, req *http.Request) {
 	limit := parseLimit(req.URL.Query().Get("limit"), 12)
 	payload, err := r.service.ComponentSnapshots(req.Context(), limit)
 	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]any{"error": err.Error()})
+		telemetry.Log(req.Context(), "error", "component database operation failed", nil)
+		writeJSON(w, http.StatusInternalServerError, map[string]any{"error": "database_error"})
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"items": payload})
@@ -157,10 +165,20 @@ func (r *Router) handleExecutions(w http.ResponseWriter, req *http.Request) {
 	limit := parseLimit(req.URL.Query().Get("limit"), 15)
 	payload, err := r.service.QueryExecutions(req.Context(), limit)
 	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]any{"error": err.Error()})
+		telemetry.Log(req.Context(), "error", "execution database operation failed", nil)
+		writeJSON(w, http.StatusInternalServerError, map[string]any{"error": "database_error"})
 		return
 	}
+	redactExecutionErrors(payload)
 	writeJSON(w, http.StatusOK, map[string]any{"items": payload})
+}
+
+func redactExecutionErrors(rows []map[string]any) {
+	for _, row := range rows {
+		if value, ok := row["error_message"].(string); ok && value != "" {
+			row["error_message"] = "query_failed"
+		}
+	}
 }
 
 func (r *Router) handleRunQuery(w http.ResponseWriter, req *http.Request) {
@@ -181,13 +199,13 @@ func (r *Router) handleRunQuery(w http.ResponseWriter, req *http.Request) {
 		return
 	}
 	result, err := r.service.RunQuery(req.Context(), payload.QueryName, "manual")
-	if err != nil && result.ExpectedFailure {
-		writeJSON(w, http.StatusOK, result)
+	if err != nil {
+		telemetry.Log(req.Context(), "error", "query operation failed", nil)
+		writeJSON(w, http.StatusBadGateway, map[string]any{"error": "query_failed"})
 		return
 	}
-	if err != nil {
-		writeJSON(w, http.StatusBadGateway, map[string]any{"error": err.Error(), "result": result})
-		return
+	if result.Status == "error" {
+		result.ErrorMessage = "query_failed"
 	}
 	writeJSON(w, http.StatusOK, result)
 }
@@ -216,7 +234,8 @@ func (r *Router) handleSelectAI(w http.ResponseWriter, req *http.Request) {
 	}
 	result, err := r.service.RunSelectAI(req.Context(), payload.Prompt, payload.Action)
 	if err != nil {
-		writeJSON(w, http.StatusBadGateway, map[string]any{"error": err.Error(), "result": result})
+		telemetry.Log(req.Context(), "error", "selectai operation failed", nil)
+		writeJSON(w, http.StatusBadGateway, map[string]any{"error": "selectai_failed"})
 		return
 	}
 	writeJSON(w, http.StatusOK, result)

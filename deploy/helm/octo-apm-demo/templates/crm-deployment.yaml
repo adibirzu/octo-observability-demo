@@ -143,7 +143,7 @@ spec:
             timeoutSeconds: 3
             failureThreshold: 3
           livenessProbe:
-            httpGet: {path: /ready, port: http}
+            httpGet: {path: /health, port: http}
             initialDelaySeconds: 30
             periodSeconds: 30
             timeoutSeconds: 5

@@ -42,6 +42,7 @@ ALLOWED_ENV_KEYS: tuple[str, ...] = (
 WORKFLOW_CHECKS = {
     "tests.yml:tests": ("sbom-generate-check", "pytest-contract", "pytest-shop"),
     "tests.yml:crm": ("pytest-crm",),
+    "tests.yml:workflow-gateway": ("go-vet-workflow-gateway", "go-test-workflow-gateway"),
     "tests.yml:visual": ("playwright-visual-receipt", "playwright-visual-crm-trend"),
     "orm-and-sbom-release.yml:package": (
         "pytest-contract", "sbom-generate-check", "sbom-public-check",

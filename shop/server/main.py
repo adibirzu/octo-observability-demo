@@ -13,7 +13,6 @@ from sqlalchemy import text
 
 from server.config import cfg
 from server.database import engine, get_db, init_tables, seed_data, sync_engine
-from server.observability.correlation import runtime_snapshot
 from server.observability.otel_setup import init_otel, get_tracer, instrument_fastapi_app
 from server.observability.logging_sdk import push_log
 from server.observability.metrics import init_metrics, runtime_metrics
@@ -229,35 +228,22 @@ async def ready():
             async with get_db() as db:
                 await db.execute(text("SELECT 1 FROM DUAL"))
                 db_ok = True
-        except Exception as e:
-            span.set_attribute("health.db_error", str(e))
+        except Exception:
+            span.set_attribute("health.db_error", "database_unavailable")
         from server.observability.oci_monitoring import set_db_latency
         set_db_latency(round((__import__("time").monotonic() - _db_start) * 1000, 2))
 
-        return {
+        result = {
             "ready": db_ok,
             "database": "connected" if db_ok else "disconnected",
-            "db_type": cfg.database_target_label,
-            "atp_connection_name": cfg.oracle_dsn or None,
             "apm_configured": cfg.apm_configured,
             "rum_configured": cfg.rum_configured,
             "logging_configured": cfg.logging_configured,
-            "java_apm_enabled": cfg.java_apm_enabled,
-            "java_apm_service_url": cfg.java_apm_service_url or None,
-            "payment_gateway_simulation_enabled": cfg.payment_gateway_simulation_enabled,
             "workflow_gateway_configured": cfg.workflow_gateway_configured,
-            "selectai_configured": cfg.selectai_configured,
-            "genai_configured": cfg.genai_configured,
-            "genai_endpoint_host": cfg.genai_endpoint_host or None,
-            "genai_model_id": cfg.oci_genai_model_id or None,
-            "llmetry_enabled": cfg.llmetry_enabled,
-            "llmetry_store_enabled": cfg.llmetry_store_enabled,
-            "llmetry_project_name": cfg.langfuse_project_name,
-            "langfuse_configured": cfg.langfuse_configured,
-            "langfuse_host": cfg._public_url_or_empty(cfg.langfuse_host) or None,
-            "langfuse_project_name": cfg.langfuse_project_name,
-            "runtime": runtime_snapshot(),
         }
+        if not db_ok:
+            return JSONResponse(result, status_code=503)
+        return result
 
 
 @app.get("/api/modules")

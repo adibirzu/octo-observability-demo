@@ -145,3 +145,13 @@ def test_version_endpoint(client: TestClient, monkeypatch) -> None:
     assert body["image_tag"] == "20260422-abc123"
     assert body["git_sha"] == "deadbeef"
     assert body["schema_version"] == "3"
+
+
+def test_version_prefers_build_identity(client: TestClient, monkeypatch) -> None:
+    monkeypatch.setenv("BUILD_VERSION", "build-123")
+    monkeypatch.setenv("SOURCE_COMMIT", "commit-123")
+    monkeypatch.setenv("APP_IMAGE_TAG", "old-build")
+    monkeypatch.setenv("GIT_SHA", "old-commit")
+    body = client.get("/api/version").json()
+    assert body["image_tag"] == "build-123"
+    assert body["git_sha"] == "commit-123"
