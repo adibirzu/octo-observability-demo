@@ -9,7 +9,7 @@ dependencies = [
     "pydantic>=2.5",
     "pydantic-settings>=2.1",
     "httpx>=0.27",
-    "redis==8.0.0",
+    "redis==8.2.0",
     "structlog>=24.1",
     "opentelemetry-api>=1.24",
     "opentelemetry-sdk>=1.24",
