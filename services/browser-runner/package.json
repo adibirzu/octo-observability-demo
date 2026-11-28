@@ -11,10 +11,10 @@
     "run:error": "tsx src/run-journey.ts error-retry-loop"
   },
   "dependencies": {
-    "@playwright/test": "1.55.1",
-    "playwright": "1.55.1",
+    "@playwright/test": "1.65.1",
+    "playwright": "1.65.1",
     "pino": "9.5.0",
-    "tsx": "4.22.4"
+    "tsx": "4.23.15"
   },
   "devDependencies": {
     "typescript": "5.6.3",
