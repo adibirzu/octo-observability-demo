@@ -13,7 +13,7 @@
   "dependencies": {
     "@playwright/test": "1.55.1",
     "playwright": "1.55.1",
-    "pino": "9.5.0",
+    "pino": "10.4.0",
     "tsx": "4.22.4"
   },
   "devDependencies": {
