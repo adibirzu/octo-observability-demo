@@ -17,4 +17,4 @@ jsonschema>=4.23,<5
 fakeredis[lua]==2.40.0
 
 # Playwright — E2E browser regression
-playwright>=1.60.0,<2.0
+playwright>=1.65.2,<2.0
