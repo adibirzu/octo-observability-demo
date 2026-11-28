@@ -5,7 +5,7 @@ description = "OCTO Drone Shop AI Studio — LangGraph multi-agent merchandising
 requires-python = ">=3.12"
 dependencies = [
     "fastapi==0.136.3",
-    "uvicorn[standard]==0.48.0",
+    "uvicorn[standard]==0.54.0",
     "httpx==0.28.1",
     "pydantic>=2.9,<3.0",
     "python-multipart==0.0.31",
