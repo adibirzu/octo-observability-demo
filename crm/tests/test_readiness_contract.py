@@ -3,11 +3,15 @@ from contextlib import asynccontextmanager
 import pytest
 from fastapi.testclient import TestClient
 
-from server import main
-
 
 @pytest.mark.parametrize("healthy", [True, False])
 def test_readiness_is_bounded_and_tracks_database(monkeypatch, healthy):
+    monkeypatch.setenv("APP_ENV", "development")
+    from server import config
+
+    monkeypatch.setattr(config, "cfg", config.Config())
+    from server import main
+
     @asynccontextmanager
     async def database():
         if not healthy:
