@@ -6,6 +6,14 @@ from fastapi.testclient import TestClient
 from server import main
 
 
+def test_health_exposes_build_identity(monkeypatch):
+    monkeypatch.setenv("SOURCE_COMMIT", "c" * 40)
+    monkeypatch.setenv("BUILD_VERSION", "release-1")
+    assert TestClient(main.app).get("/health").json()["build"] == {
+        "source_commit": "c" * 40, "version": "release-1"
+    }
+
+
 @pytest.mark.parametrize("healthy", [True, False])
 def test_readiness_is_bounded_and_tracks_database(monkeypatch, healthy):
     @asynccontextmanager
