@@ -131,7 +131,7 @@ spec:
               mountPath: /opt/oracle/wallet
               readOnly: true
           readinessProbe:
-            httpGet: {path: /health, port: http}
+            httpGet: {path: /ready, port: http}
             initialDelaySeconds: 15
             periodSeconds: 10
             timeoutSeconds: 3

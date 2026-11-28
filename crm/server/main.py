@@ -285,15 +285,12 @@ async def ready():
             async with get_db() as db:
                 await db.execute(text(HEALTH_CHECK_SQL))
                 db_ok = True
-        except Exception as e:
-            span.set_attribute("health.db_error", str(e))
+        except Exception:
+            span.set_attribute("health.db_error", "database_unavailable")
 
         result = {
             "ready": db_ok,
             "database": "connected" if db_ok else "disconnected",
-            "database_target": cfg.database_target_label,
-            "atp_ocid": cfg.atp_ocid or None,
-            "atp_connection_name": cfg.atp_connection_name or None,
             "apm_configured": cfg.apm_configured,
             "rum_configured": cfg.rum_configured,
             "logging_configured": cfg.logging_configured,

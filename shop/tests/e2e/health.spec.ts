@@ -34,15 +34,13 @@ test.describe('Drone Shop — /ready', () => {
   test('returns HTTP 200 with structured readiness payload', async ({ request }) => {
     const { status, body } = await apiGet(request, `${SHOP_URL}/ready`);
 
-    // Ready endpoint can return 200 even when DB is disconnected — the field
-    // value communicates the real state without crashing the health probe.
     expect([200, 503]).toContain(status);
     const data = assertObject(body);
 
     // Core readiness fields must be present regardless of state.
     expect(typeof data['ready']).toBe('boolean');
     expect(['connected', 'disconnected']).toContain(data['database']);
-    assertNonEmptyString(data['db_type'], 'db_type');
+    expect(status).toBe(data['ready'] ? 200 : 503);
   });
 
   test('ready payload includes apm_configured flag', async ({ request }) => {
@@ -63,12 +61,10 @@ test.describe('Drone Shop — /ready', () => {
     expect(typeof data['workflow_gateway_configured']).toBe('boolean');
   });
 
-  test('ready payload includes runtime metadata object', async ({ request }) => {
+  test('ready payload excludes runtime metadata', async ({ request }) => {
     const { body } = await apiGet(request, `${SHOP_URL}/ready`);
     const data = assertObject(body);
-    // runtime is an object (snapshot of process metadata); may be empty dict.
-    expect(typeof data['runtime']).toBe('object');
-    expect(data['runtime']).not.toBeNull();
+    expect(data['runtime']).toBeUndefined();
   });
 
   test('database shows connected when app is healthy', async ({ request }) => {

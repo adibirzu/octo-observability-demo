@@ -16,6 +16,21 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  workflow-gateway:
+    name: Workflow gateway Go checks
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: shop/services/workflow-gateway
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: shop/services/workflow-gateway/go.mod
+          cache-dependency-path: shop/services/workflow-gateway/go.sum
+      - run: go vet ./...
+      - run: go test ./...
+
   tests:
     name: Contract and shop tests
     runs-on: ubuntu-latest

@@ -87,3 +87,128 @@ updates:
       - area:ci
     reviewers:
       - adibirzu
+
+  - package-ecosystem: docker
+    directory: /crm
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: docker
+    directory: /services/apm-java-demo
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: docker
+    directory: /services/async-worker
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: docker
+    directory: /services/browser-runner
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: docker
+    directory: /services/genai-studio
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: docker
+    directory: /services/load-control
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: docker
+    directory: /services/object-pipeline
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: docker
+    directory: /services/otel-gateway
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: docker
+    directory: /services/remediator
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: docker
+    directory: /shop
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: docker
+    directory: /shop/services/workflow-gateway
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: docker
+    directory: /tools/stress-runner
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: docker
+    directory: /tools/traffic-generator
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: maven
+    directory: /services/apm-java-demo
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: npm
+    directory: /services/browser-runner
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: pip
+    directory: /deploy/wizard
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: pip
+    directory: /services/async-worker
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: pip
+    directory: /services/cache/client
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: pip
+    directory: /services/edge-fuzz
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: pip
+    directory: /services/genai-studio
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: pip
+    directory: /services/load-control
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: pip
+    directory: /services/object-pipeline
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: pip
+    directory: /services/remediator
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: pip
+    directory: /tools/stress-runner
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: pip
+    directory: /tools/traffic-generator
+    schedule:
+      interval: weekly
