@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "OCTO Drone Shop AI Studio — LangGraph multi-agent merchandising-brief service on OCI Generative AI, observable in OCI APM + Langfuse."
 requires-python = ">=3.12"
 dependencies = [
-    "fastapi==0.136.3",
+    "fastapi==0.165.0",
     "uvicorn[standard]==0.48.0",
     "httpx==0.28.1",
     "pydantic>=2.9,<3.0",
