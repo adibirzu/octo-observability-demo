@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/playwright:v1.55.1-jammy
+FROM mcr.microsoft.com/playwright:v1.65.1-jammy
 
 # Non-root user. Playwright image ships `pwuser` (uid 1000) — reuse it.
 # Any ownership fixups happen before USER so install works.
