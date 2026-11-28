@@ -8,6 +8,7 @@ structured security logging, and chaos engineering capabilities.
 import asyncio
 import logging
 import os
+import re
 import time
 from contextlib import asynccontextmanager, suppress
 
@@ -236,10 +237,27 @@ except ImportError:
 
 # ── Health & readiness endpoints ─────────────────────────────────
 
+def build_identity() -> dict[str, str]:
+    commit = os.getenv("SOURCE_COMMIT", "")
+    return {
+        "source_commit": commit if re.fullmatch(r"[0-9a-fA-F]{40}", commit) else "unknown",
+        "version": os.getenv("BUILD_VERSION") or os.getenv("APP_VERSION") or "unknown",
+    }
+
 @app.get("/health")
 async def health():
     """Liveness probe — fast, no I/O."""
-    return {"status": "ok", "service": cfg.app_name}
+    return {"status": "ok", "service": cfg.app_name, "build": build_identity()}
+
+
+@app.get("/api/version")
+async def version():
+    return {
+        "service": cfg.app_name,
+        "build": build_identity(),
+        "image_tag": os.getenv("BUILD_VERSION") or os.getenv("APP_IMAGE_TAG") or "unknown",
+        "git_sha": os.getenv("SOURCE_COMMIT") or os.getenv("GIT_SHA") or "unknown",
+    }
 
 
 @app.get("/api/modules")

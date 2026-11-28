@@ -16,6 +16,7 @@ Having this endpoint means:
 from __future__ import annotations
 
 import os
+import re
 from typing import Any
 
 from fastapi import APIRouter
@@ -23,9 +24,18 @@ from fastapi import APIRouter
 router = APIRouter(tags=["meta"])
 
 
+def build_identity() -> dict[str, str]:
+    commit = os.getenv("SOURCE_COMMIT", "")
+    return {
+        "source_commit": commit if re.fullmatch(r"[0-9a-fA-F]{40}", commit) else "unknown",
+        "version": os.getenv("BUILD_VERSION") or os.getenv("APP_VERSION") or "unknown",
+    }
+
+
 @router.get("/api/version")
 async def version() -> dict[str, Any]:
     return {
+        "build": build_identity(),
         "service": os.getenv("APP_NAME", "octo-drone-shop"),
         "image_tag": os.getenv("BUILD_VERSION") or os.getenv("APP_IMAGE_TAG") or "unknown",
         "git_sha": os.getenv("SOURCE_COMMIT") or os.getenv("GIT_SHA") or "unknown",

@@ -14,7 +14,7 @@ updates:
     schedule:
       interval: weekly
       day: monday
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 3
     labels:
       - dependencies
       - area:shop
@@ -32,7 +32,7 @@ updates:
     schedule:
       interval: weekly
       day: monday
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 3
     labels:
       - dependencies
       - area:crm
@@ -50,12 +50,18 @@ updates:
     schedule:
       interval: weekly
       day: monday
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 3
     labels:
       - dependencies
       - area:workflow-gateway
     reviewers:
       - adibirzu
+
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
 
   # ── Shop Node (E2E + lint tooling) ─────────────────────────────────
   - package-ecosystem: npm
@@ -87,128 +93,283 @@ updates:
       - area:ci
     reviewers:
       - adibirzu
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
 
   - package-ecosystem: docker
     directory: /crm
+    open-pull-requests-limit: 3
     schedule:
       interval: weekly
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
 
   - package-ecosystem: docker
     directory: /services/apm-java-demo
+    open-pull-requests-limit: 3
     schedule:
       interval: weekly
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
 
   - package-ecosystem: docker
     directory: /services/async-worker
+    open-pull-requests-limit: 3
     schedule:
       interval: weekly
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
 
   - package-ecosystem: docker
     directory: /services/browser-runner
+    open-pull-requests-limit: 3
     schedule:
       interval: weekly
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
 
   - package-ecosystem: docker
     directory: /services/genai-studio
+    open-pull-requests-limit: 3
     schedule:
       interval: weekly
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
 
   - package-ecosystem: docker
     directory: /services/load-control
+    open-pull-requests-limit: 3
     schedule:
       interval: weekly
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
 
   - package-ecosystem: docker
     directory: /services/object-pipeline
+    open-pull-requests-limit: 3
     schedule:
       interval: weekly
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
 
   - package-ecosystem: docker
     directory: /services/otel-gateway
+    open-pull-requests-limit: 3
     schedule:
       interval: weekly
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
 
   - package-ecosystem: docker
     directory: /services/remediator
+    open-pull-requests-limit: 3
     schedule:
       interval: weekly
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
 
   - package-ecosystem: docker
     directory: /shop
+    open-pull-requests-limit: 3
     schedule:
       interval: weekly
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
 
   - package-ecosystem: docker
     directory: /shop/services/workflow-gateway
+    open-pull-requests-limit: 3
     schedule:
       interval: weekly
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
 
   - package-ecosystem: docker
     directory: /tools/stress-runner
+    open-pull-requests-limit: 3
     schedule:
       interval: weekly
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
 
   - package-ecosystem: docker
     directory: /tools/traffic-generator
+    open-pull-requests-limit: 3
     schedule:
       interval: weekly
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
 
   - package-ecosystem: maven
     directory: /services/apm-java-demo
+    open-pull-requests-limit: 3
     schedule:
       interval: weekly
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
 
   - package-ecosystem: npm
     directory: /services/browser-runner
+    open-pull-requests-limit: 3
     schedule:
       interval: weekly
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
 
   - package-ecosystem: pip
     directory: /deploy/wizard
+    open-pull-requests-limit: 3
     schedule:
       interval: weekly
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
 
   - package-ecosystem: pip
     directory: /services/async-worker
+    open-pull-requests-limit: 3
     schedule:
       interval: weekly
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
 
   - package-ecosystem: pip
     directory: /services/cache/client
+    open-pull-requests-limit: 3
     schedule:
       interval: weekly
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
 
   - package-ecosystem: pip
     directory: /services/edge-fuzz
+    open-pull-requests-limit: 3
     schedule:
       interval: weekly
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
 
   - package-ecosystem: pip
     directory: /services/genai-studio
+    open-pull-requests-limit: 3
     schedule:
       interval: weekly
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
 
   - package-ecosystem: pip
     directory: /services/load-control
+    open-pull-requests-limit: 3
     schedule:
       interval: weekly
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
 
   - package-ecosystem: pip
     directory: /services/object-pipeline
+    open-pull-requests-limit: 3
     schedule:
       interval: weekly
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
 
   - package-ecosystem: pip
     directory: /services/remediator
+    open-pull-requests-limit: 3
     schedule:
       interval: weekly
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
 
   - package-ecosystem: pip
     directory: /tools/stress-runner
+    open-pull-requests-limit: 3
     schedule:
       interval: weekly
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
 
   - package-ecosystem: pip
     directory: /tools/traffic-generator
+    open-pull-requests-limit: 3
     schedule:
       interval: weekly
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch

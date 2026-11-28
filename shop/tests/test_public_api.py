@@ -155,3 +155,12 @@ def test_version_prefers_build_identity(client: TestClient, monkeypatch) -> None
     body = client.get("/api/version").json()
     assert body["image_tag"] == "build-123"
     assert body["git_sha"] == "commit-123"
+
+
+@pytest.mark.parametrize("source, expected", [("a" * 40, "a" * 40), ("invalid", "unknown"), ("", "unknown")])
+def test_version_exposes_canonical_build_identity(client, monkeypatch, source, expected):
+    monkeypatch.setenv("SOURCE_COMMIT", source)
+    monkeypatch.setenv("BUILD_VERSION", "release-1")
+    assert client.get("/api/version").json()["build"] == {
+        "source_commit": expected, "version": "release-1"
+    }

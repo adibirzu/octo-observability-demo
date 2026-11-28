@@ -61,7 +61,7 @@ class SessionGateMiddleware(BaseHTTPMiddleware):
         path = request.url.path
 
         # Always allow public paths
-        if any(path.startswith(p) for p in _PUBLIC_PREFIXES) or _is_internal_drone_shop_simulation(request):
+        if path == "/api/version" or any(path.startswith(p) for p in _PUBLIC_PREFIXES) or _is_internal_drone_shop_simulation(request):
             return await call_next(request)
 
         # Check session cookie. `get_current_user` raises
