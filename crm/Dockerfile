@@ -1,7 +1,9 @@
 # ── Builder stage: install Python dependencies ──────────────────
 FROM docker.io/library/python:3.11-slim AS builder
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
+RUN find /etc/apt -type f \( -name '*.list' -o -name '*.sources' \) \
+        -exec sed -i 's|http://|https://|g' {} + && \
+    apt-get update && apt-get install -y --no-install-recommends \
     gcc && \
     rm -rf /var/lib/apt/lists/*
 
@@ -14,7 +16,9 @@ RUN pip install --no-cache-dir --prefix=/install --ignore-installed -r crm/requi
 # ── Runtime stage: slim image with non-root user ────────────────
 FROM docker.io/library/python:3.11-slim
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
+RUN find /etc/apt -type f \( -name '*.list' -o -name '*.sources' \) \
+        -exec sed -i 's|http://|https://|g' {} + && \
+    apt-get update && apt-get install -y --no-install-recommends \
     curl && \
     rm -rf /var/lib/apt/lists/*
 
@@ -27,7 +31,7 @@ COPY --from=builder /install /usr/local
 WORKDIR /app
 COPY crm/server/ ./server/
 
-RUN chown -R appuser:appuser /app
+RUN chmod -R a+rX /app && chown -R appuser:appuser /app
 USER appuser
 
 EXPOSE 8080

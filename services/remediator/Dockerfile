@@ -9,6 +9,7 @@ COPY src ./src
 RUN pip install --upgrade pip setuptools wheel && pip install ".[k8s]"
 
 RUN groupadd -r octo && useradd -r -g octo -u 10001 -s /usr/sbin/nologin octo \
+    && chmod -R a+rX /app \
     && chown -R octo:octo /app
 USER 10001
 

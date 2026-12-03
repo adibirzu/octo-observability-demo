@@ -4,7 +4,7 @@
 #
 # SCAFFOLD: resources are defined but each beyond bare target registration is
 # gated behind a toggle (see variables.tf). Defaults keep this submodule a
-# registration-only scaffold. Promote to cap (staging) first, then production.
+# registration-only scaffold. Validate in a staging tenancy before promotion.
 #
 # No OCIDs/IPs/datakeys are hardcoded — every coordinate is a variable.
 ###############################################################################
@@ -35,9 +35,8 @@ resource "oci_data_safe_data_safe_configuration" "this" {
 # 0b. Data Safe private endpoint — REQUIRED to register an Autonomous DB that
 #     is locked to a private VCN (subnet_id set, no secure/public access).
 #     Off by default; public-access ADBs register without it (current path).
-#     Discovered during the cap validation: registering a VCN-bound ADB fails
-#     with "Data Safe private endpoint is not found in the VCN" unless a PE
-#     exists in that VCN. Pass an existing PE via datasafe_private_endpoint_id
+#     Registering a VCN-bound ADB requires a Data Safe private endpoint in that VCN.
+#     Pass an existing endpoint via datasafe_private_endpoint_id
 #     instead, or set enable_private_endpoint=true to create one here.
 ###############################################################################
 

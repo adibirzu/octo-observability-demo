@@ -5,8 +5,7 @@
 #
 # SCAFFOLD: each step is gated behind a toggle (see variables.tf). Defaults
 # create only the target referencing whatever recipes are supplied; recipe
-# cloning and auto-remediation are opt-in. Promote cap (staging) first, then
-# production (LogAnalytics compartment scope only).
+# cloning and auto-remediation are opt-in. Validate in a staging tenancy before promotion.
 #
 # No OCIDs/IPs/datakeys are hardcoded — every coordinate is a variable.
 ###############################################################################
