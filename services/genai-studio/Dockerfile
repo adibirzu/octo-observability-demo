@@ -33,6 +33,7 @@ COPY app ./app
 COPY db ./db
 COPY scripts ./scripts
 
+RUN chmod -R a+rX /app
 USER appuser
 EXPOSE 8090
 

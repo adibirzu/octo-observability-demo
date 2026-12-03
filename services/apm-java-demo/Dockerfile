@@ -38,7 +38,9 @@ ENV LANG=C.UTF-8 \
     APP_HOME=/app \
     APM_AGENT_DIR=/opt/apm-agent
 
-RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates unzip \
+RUN find /etc/apt -type f \( -name '*.list' -o -name '*.sources' \) \
+        -exec sed -i 's|http://|https://|g' {} + && \
+    apt-get update && apt-get install -y --no-install-recommends curl ca-certificates unzip \
     && rm -rf /var/lib/apt/lists/* \
     && useradd --create-home --shell /bin/bash --uid 10001 appuser \
     && mkdir -p /opt/apm-agent && chown -R appuser:appuser /opt/apm-agent
@@ -56,6 +58,7 @@ COPY services/apm-java-demo/agent-bundle/ /opt/apm-agent/
 
 COPY services/apm-java-demo/entrypoint.sh /app/entrypoint.sh
 RUN chmod +x /app/entrypoint.sh \
+    && chmod -R a+rX /app /opt/apm-agent \
     && chown -R appuser:appuser /app
 
 USER appuser

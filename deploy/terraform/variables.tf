@@ -146,9 +146,7 @@ variable "stack_monitoring_atp_id" {
 }
 
 ###############################################################################
-# OKE — provision when the tenancy has no usable cluster. Reuse an existing
-# one by passing create_oke = false + existing_cluster_id (no wiring yet —
-# root module currently consumes the output only when create_oke=true).
+# OKE provisioning is opt-in. Leave create_oke = false to use a separately managed cluster.
 ###############################################################################
 
 variable "create_oke" {
@@ -157,8 +155,9 @@ variable "create_oke" {
 }
 
 variable "oke_cluster_name" {
-  type    = string
-  default = "octo-apm-demo-oke"
+  type        = string
+  default     = "observability-lab-oke"
+  description = "Name of the OKE cluster. Set this to the existing cluster name before planning a managed stack upgrade."
 }
 
 variable "oke_kubernetes_version" {
@@ -167,8 +166,15 @@ variable "oke_kubernetes_version" {
 }
 
 variable "oke_vcn_cidr" {
-  type    = string
-  default = "192.0.2.1/16"
+  type        = string
+  default     = null
+  description = "Non-overlapping IPv4 network CIDR for the OKE VCN. Required when create_oke=true."
+}
+
+variable "oke_api_endpoint_public" {
+  type        = bool
+  default     = true
+  description = "Assign a public IP to the Kubernetes API endpoint. Set false when operators can reach the private API subnet."
 }
 
 variable "oke_node_pool_size" {
@@ -228,8 +234,7 @@ variable "data_safe_atp_id" {
 }
 
 # Data Safe private-endpoint registration — only for a VCN-bound (private) ATP.
-# All off/empty by default so the public-access path (e.g. cap oci-demo-shared-atp)
-# is unchanged. Set these in production only if OCTOATP is locked to a private VCN.
+# Leave these off for public-access databases. Enable for a VCN-bound database.
 variable "data_safe_enable_private_endpoint" {
   type        = bool
   default     = false
@@ -263,7 +268,7 @@ variable "create_cloud_guard" {
 variable "cloud_guard_reporting_region" {
   type        = string
   default     = ""
-  description = "Cloud Guard reporting region (e.g. us-phoenix-1 in production, eu-frankfurt-1 in cap). Required when create_cloud_guard=true."
+  description = "Cloud Guard reporting region for the target tenancy. Required when create_cloud_guard=true."
 }
 
 variable "cloud_guard_target_compartment_id" {

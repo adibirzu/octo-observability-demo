@@ -120,8 +120,8 @@ variable "assessment_schedule" {
 
 ###############################################################################
 # Private-endpoint registration — for Autonomous DBs locked to a private VCN.
-# Off by default; public-access ADBs need none of this. Surfaced by the cap
-# validation (a VCN-bound ADB can't register without a Data Safe PE in its VCN).
+# Off by default for public-access databases. A private database requires a
+# Data Safe private endpoint in its VCN.
 ###############################################################################
 
 variable "enable_private_endpoint" {

@@ -264,6 +264,7 @@ module "oke" {
   cluster_name                    = var.oke_cluster_name
   kubernetes_version              = var.oke_kubernetes_version
   vcn_cidr                        = var.oke_vcn_cidr
+  api_endpoint_public             = var.oke_api_endpoint_public
   node_pool_size                  = var.oke_node_pool_size
   node_ocpus                      = var.oke_node_ocpus
   node_memory_gbs                 = var.oke_node_memory_gbs
@@ -331,8 +332,7 @@ output "oke" {
 # Security posture expansion — OCI Data Safe + Cloud Guard.
 # Additive, feature-flagged, OFF by default. Because both create_* flags
 # default to false, `terraform plan` on an existing deploy shows ZERO changes
-# until an operator opts in. Stage in cap (staging) first, then promote to
-# production inside the LogAnalytics compartment scope.
+# until an operator opts in. Validate in a staging tenancy before promotion.
 # See docs/security-expansion-data-safe-cloud-guard.md.
 ###############################################################################
 
@@ -349,8 +349,7 @@ module "data_safe" {
   atp_id         = local.data_safe_atp_ocid
 
   # Private-endpoint registration — only needed for a VCN-bound (private) ATP
-  # such as a privately-networked OCTOATP. Off by default; public-access ADBs
-  # ignore these. Surfaced by the cap validation.
+  # such as a privately-networked OCTOATP. Public-access databases leave this off.
   enable_private_endpoint      = var.data_safe_enable_private_endpoint
   datasafe_private_endpoint_id = var.data_safe_private_endpoint_id
   private_endpoint_vcn_id      = var.data_safe_private_endpoint_vcn_id

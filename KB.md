@@ -16,6 +16,13 @@ Add an entry after every error that needed investigation and a fix. Use the next
 - Prevention: <how to avoid it next time>
 ```
 
+## KB-010. The unified Resource Manager ZIP fails the portability audit
+
+- Symptom. The audit reports tenant-name and private-topology findings in the OKE module shipped with the unified ZIP.
+- Cause. Packaging copies the shared Terraform source, including cluster defaults and subnet comments tied to a specific deployment.
+- Fix. Use the neutral cluster default, supply the VCN CIDR when opting into OKE, and derive the subnets from that input. Set `oke_cluster_name` explicitly when retaining an existing cluster name.
+- Verification. Run `python3 -m pytest -q tests/test_lab_oke_portability.py` to check the sources and all three generated ZIPs.
+
 ## KB-009. Strict docs build fails offline at the Mermaid CDN probe
 
 - Error. MkDocs aborts with a warning when the Mermaid plugin probes its default URL without network access.

@@ -3,15 +3,14 @@
 # node pool sized for the octo-apm-demo workload.
 #
 # Provisions (when create_oke = true in the root):
-#   - VCN + 3 subnets (k8s-api, worker-nodes, service-loadbalancer)
+#   - VCN and four subnets (API, workers, load balancers, pods)
 #   - Internet Gateway + NAT Gateway + Service Gateway
 #   - Route tables + security lists for each subnet
 #   - OKE cluster (enhanced, VCN-native pod networking / OCI_VCN_IP_NATIVE)
 #   - One node pool: VM.Standard.E5.Flex, 2 OCPUs, 16 GiB mem, 3 nodes,
 #     boot volume 100 GB (future nodes; review the previous 93 GB default in the plan)
 #
-# This module is OPT-IN. When the tenancy already has an OKE cluster,
-# pass create_oke = false and supply `existing_cluster_id` to the root.
+# This module is opt-in. Leave create_oke = false to use a separately managed cluster.
 ###############################################################################
 
 terraform {
@@ -30,7 +29,7 @@ variable "compartment_id" {
 
 variable "cluster_name" {
   type    = string
-  default = "octo-apm-demo-oke"
+  default = "observability-lab-oke"
 }
 
 variable "kubernetes_version" {
@@ -43,8 +42,21 @@ variable "kubernetes_version" {
 }
 
 variable "vcn_cidr" {
-  type    = string
-  default = "192.0.2.1/16"
+  type     = string
+  nullable = false
+  validation {
+    condition = try(
+      cidrhost(var.vcn_cidr, 0) == split("/", var.vcn_cidr)[0] &&
+      can(cidrnetmask(var.vcn_cidr)) && can(cidrsubnet(var.vcn_cidr, 8, 2)),
+      false,
+    )
+    error_message = "Provide a canonical IPv4 network CIDR with room for the derived OKE subnets."
+  }
+}
+
+variable "api_endpoint_public" {
+  type    = bool
+  default = true
 }
 
 variable "node_pool_size" {
@@ -93,7 +105,7 @@ variable "node_image_id" {
 
 variable "availability_domain_names" {
   type        = list(string)
-  description = "Names of ADs to spread nodes across. E.g. [\"AD-1\", \"AD-2\", \"AD-3\"] or [\"FHlk:EU-FRANKFURT-1-AD-1\", ...]"
+  description = "Availability domain names returned for the target tenancy and region."
   validation {
     condition     = length(var.availability_domain_names) >= 1
     error_message = "Provide at least one AD name."
@@ -178,17 +190,17 @@ resource "oci_core_route_table" "private" {
 resource "oci_core_subnet" "k8s_api" {
   compartment_id             = var.compartment_id
   vcn_id                     = oci_core_vcn.this.id
-  cidr_block                 = cidrsubnet(var.vcn_cidr, 8, 0) # 192.0.2.1/24
+  cidr_block                 = cidrsubnet(var.vcn_cidr, 8, 0)
   display_name               = "${var.cluster_name}-k8s-api"
   dns_label                  = "api"
-  route_table_id             = oci_core_route_table.public.id
-  prohibit_public_ip_on_vnic = false
+  route_table_id             = var.api_endpoint_public ? oci_core_route_table.public.id : oci_core_route_table.private.id
+  prohibit_public_ip_on_vnic = !var.api_endpoint_public
 }
 
 resource "oci_core_subnet" "workers" {
   compartment_id             = var.compartment_id
   vcn_id                     = oci_core_vcn.this.id
-  cidr_block                 = cidrsubnet(var.vcn_cidr, 8, 1) # 10.0.1.0/24
+  cidr_block                 = cidrsubnet(var.vcn_cidr, 8, 1)
   display_name               = "${var.cluster_name}-workers"
   dns_label                  = "workers"
   route_table_id             = oci_core_route_table.private.id
@@ -198,7 +210,7 @@ resource "oci_core_subnet" "workers" {
 resource "oci_core_subnet" "load_balancers" {
   compartment_id             = var.compartment_id
   vcn_id                     = oci_core_vcn.this.id
-  cidr_block                 = cidrsubnet(var.vcn_cidr, 8, 2) # 10.0.2.0/24
+  cidr_block                 = cidrsubnet(var.vcn_cidr, 8, 2)
   display_name               = "${var.cluster_name}-lb"
   dns_label                  = "lb"
   route_table_id             = oci_core_route_table.public.id
@@ -208,7 +220,7 @@ resource "oci_core_subnet" "load_balancers" {
 resource "oci_core_subnet" "pods" {
   compartment_id             = var.compartment_id
   vcn_id                     = oci_core_vcn.this.id
-  cidr_block                 = cidrsubnet(var.vcn_cidr, 6, 1) # 10.0.64.0/18 — big for pod IPs
+  cidr_block                 = cidrsubnet(var.vcn_cidr, 6, 1)
   display_name               = "${var.cluster_name}-pods"
   dns_label                  = "pods"
   route_table_id             = oci_core_route_table.private.id
@@ -228,7 +240,7 @@ resource "oci_containerengine_cluster" "this" {
 
   endpoint_config {
     subnet_id            = oci_core_subnet.k8s_api.id
-    is_public_ip_enabled = true
+    is_public_ip_enabled = var.api_endpoint_public
   }
 
   cluster_pod_network_options {
@@ -304,5 +316,5 @@ output "lb_subnet_id" {
 }
 
 output "kubeconfig_hint" {
-  value = "oci ce cluster create-kubeconfig --cluster-id ${oci_containerengine_cluster.this.id} --file $HOME/.kube/config --region <region> --token-version 2.0.0 --kube-endpoint PUBLIC_ENDPOINT"
+  value = "oci ce cluster create-kubeconfig --cluster-id ${oci_containerengine_cluster.this.id} --file $HOME/.kube/config --region <region> --token-version 2.0.0 --kube-endpoint ${var.api_endpoint_public ? "PUBLIC_ENDPOINT" : "PRIVATE_ENDPOINT"}"
 }

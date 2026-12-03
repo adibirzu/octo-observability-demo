@@ -11,6 +11,7 @@ COPY journeys ./journeys
 
 RUN npm install --omit=dev && \
     mkdir -p /tmp/octo-browser-runner && \
+    chmod -R a+rX /app && \
     chown -R pwuser:pwuser /app /tmp/octo-browser-runner
 
 ENV OCTO_BROWSER_HEADLESS=true \

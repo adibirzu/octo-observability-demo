@@ -12,7 +12,7 @@
     "properties": [
       {
         "name": "octo:input-sha256",
-        "value": "crm/Dockerfile eef7dec9074f20544da29c6b5d925335bef40a54e67f00a9039febf165ff3c92"
+        "value": "crm/Dockerfile 23ea2c0c5f1733bffcbe44f44bb6243b7bf6010ca1a467ffe42352a5c0acdbe7"
       },
       {
         "name": "octo:input-sha256",
@@ -32,7 +32,7 @@
       },
       {
         "name": "octo:input-sha256",
-        "value": "services/apm-java-demo/Dockerfile a57235fc268189c03a71b6c572e1fc8f147d7bf055520f19a3c3d49993119ed0"
+        "value": "services/apm-java-demo/Dockerfile 80f0764b4c17d3ceb6747b1db68498aba5a611807e12b823094686c48f1b2aaa"
       },
       {
         "name": "octo:input-sha256",
@@ -40,7 +40,7 @@
       },
       {
         "name": "octo:input-sha256",
-        "value": "services/async-worker/Dockerfile 98a1dfe6f4f83e7065ee78746c8c10b562e8f8b7bb45d2dfab4cc0d9f7704cda"
+        "value": "services/async-worker/Dockerfile 4e06e34365950d55b4fb590a9597cdfa68426b0c59c4ce0a71b4269f0db60c0f"
       },
       {
         "name": "octo:input-sha256",
@@ -52,7 +52,7 @@
       },
       {
         "name": "octo:input-sha256",
-        "value": "services/browser-runner/Dockerfile 64c6d37575ec2036af9dc7fd5656bb2868b1244ec36600e3ba62c54991109bba"
+        "value": "services/browser-runner/Dockerfile 3ddbe0b8b0e04a1ad86c2cb2319c55ac88d89b72bd35775b640dcb823074a4b6"
       },
       {
         "name": "octo:input-sha256",
@@ -72,7 +72,7 @@
       },
       {
         "name": "octo:input-sha256",
-        "value": "services/genai-studio/Dockerfile 7bb658029e89c33ea99f9c522a4e28246ae8eb410d600c7ad98e8b89104fd37b"
+        "value": "services/genai-studio/Dockerfile 2810fa0d6761b796ef03fd168f7486a78dcd2b7f870d1e5a93c4d11b4a8283dc"
       },
       {
         "name": "octo:input-sha256",
@@ -80,7 +80,7 @@
       },
       {
         "name": "octo:input-sha256",
-        "value": "services/load-control/Dockerfile 671e37b00ff65f4df05c73cd2e4c24332cf8637406187ae3fa3ae03474844f8b"
+        "value": "services/load-control/Dockerfile 1d8db267ff933aee6d89f8a213791b417c6354cadb40955cc5c8a9aea24b7b80"
       },
       {
         "name": "octo:input-sha256",
@@ -88,7 +88,7 @@
       },
       {
         "name": "octo:input-sha256",
-        "value": "services/object-pipeline/Dockerfile ab3d05dd1624458186e958e99d2d1aaac221dd2cfc5d26512b33408c7cac522d"
+        "value": "services/object-pipeline/Dockerfile e97a2c04da5b19439624278426bf7b91e6ce08a3a4c57637a64d22af21933a02"
       },
       {
         "name": "octo:input-sha256",
@@ -96,11 +96,11 @@
       },
       {
         "name": "octo:input-sha256",
-        "value": "services/otel-gateway/Dockerfile dad699f9a8e1f1f1037b52d6cf070b5394716614856cf4018586724fc312bfe7"
+        "value": "services/otel-gateway/Dockerfile 99b34fddb777a6a0fdf2098a7708de00f906fcd65a31d067171b969ea69832cb"
       },
       {
         "name": "octo:input-sha256",
-        "value": "services/remediator/Dockerfile 339944a87c46d23bfdad329b0091e0ff57c42bfaf966bb166838e1a3daaaca92"
+        "value": "services/remediator/Dockerfile e7ba6717eb0f0f7d2c0d3b5005bc3e7c0dccf42a77ab0fa5e893dbe3ecce4e22"
       },
       {
         "name": "octo:input-sha256",
@@ -108,7 +108,7 @@
       },
       {
         "name": "octo:input-sha256",
-        "value": "shop/Dockerfile 02342c735734efc1a8d7cca295d7b42dae9ddefd0f8b944d2eee4cf164a35c14"
+        "value": "shop/Dockerfile a9abc43ad1298a3d77b6755aa01b74b5f03d5e0e95171d34f32d2fa41012fe30"
       },
       {
         "name": "octo:input-sha256",
@@ -128,7 +128,7 @@
       },
       {
         "name": "octo:input-sha256",
-        "value": "shop/services/workflow-gateway/Dockerfile c6828322be00b8840f7973bd27961a56fab28164a55bc4edf4894040ff084c9f"
+        "value": "shop/services/workflow-gateway/Dockerfile 83a7332fda24f4ac8f012783cc12ec4235de73911949d9a5bfde378636a9dae3"
       },
       {
         "name": "octo:input-sha256",
