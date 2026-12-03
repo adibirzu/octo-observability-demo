@@ -1,5 +1,5 @@
 # ── Builder stage: install Python dependencies ──────────────────
-FROM docker.io/library/python:3.11-slim AS builder
+FROM docker.io/library/python:3.15-slim AS builder
 
 RUN find /etc/apt -type f \( -name '*.list' -o -name '*.sources' \) \
         -exec sed -i 's|http://|https://|g' {} + && \
@@ -14,7 +14,7 @@ RUN pip install --no-cache-dir --prefix=/install --ignore-installed -r crm/requi
     pip install --no-cache-dir --prefix=/install --ignore-installed --no-deps ./services/cache/client
 
 # ── Runtime stage: slim image with non-root user ────────────────
-FROM docker.io/library/python:3.11-slim
+FROM docker.io/library/python:3.15-slim
 
 RUN find /etc/apt -type f \( -name '*.list' -o -name '*.sources' \) \
         -exec sed -i 's|http://|https://|g' {} + && \
