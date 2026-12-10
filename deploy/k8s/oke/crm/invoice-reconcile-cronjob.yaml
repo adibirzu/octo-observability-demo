@@ -33,8 +33,21 @@ spec:
           restartPolicy: OnFailure
           imagePullSecrets:
             - name: ocir-pull-secret
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            fsGroup: 10001
+            seccompProfile:
+              type: RuntimeDefault
+          volumes:
+            - name: runtime-tmp
+              emptyDir: {}
           containers:
             - name: reconcile
+              volumeMounts:
+                - name: runtime-tmp
+                  mountPath: /tmp
               image: ${OCIR_REGION}.ocir.io/${OCIR_TENANCY}/enterprise-crm-portal:${IMAGE_TAG}
               command:
                 - python
@@ -51,6 +64,7 @@ spec:
                 limits:
                   memory: 192Mi
               securityContext:
+                readOnlyRootFilesystem: true
                 runAsNonRoot: true
                 runAsUser: 10001 # image USER is the name 'appuser' (uid 10001); set numeric so kubelet can verify non-root
                 allowPrivilegeEscalation: false

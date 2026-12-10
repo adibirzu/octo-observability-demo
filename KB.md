@@ -126,3 +126,9 @@ Add an entry after every error that needed investigation and a fix. Use the next
 - Symptom: `go vet ./...` rejects non-constant format strings when database errors are wrapped with `fmt.Errorf`.
 - Fix: construct errors with `errors.New` when no formatting is intended.
 - Verification: run `go vet ./...` and `go test ./...` in `shop/services/workflow-gateway`.
+
+## Python development requirements with editable paths
+
+- Symptom: installing `shop/requirements-dev.txt` or `crm/requirements-dev.txt` from the repository root can reject the `../services/...` editable paths.
+- Fix: run `python -m pip install -r requirements-dev.txt` from each respective app directory, preferably in an isolated environment. Install service-specific test extras separately.
+- Verification: rerun the local test and deployment verification gates in that environment. Run them sequentially because their packaging checks use shared build directories.

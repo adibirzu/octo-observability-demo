@@ -28,8 +28,27 @@ spec:
       labels:
         app: async-worker
     spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - name: runtime-tmp
+          emptyDir: {}
       containers:
         - name: worker
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+              - ALL
+          volumeMounts:
+            - name: runtime-tmp
+              mountPath: /tmp
           image: ${OCIR_REGION}.ocir.io/${OCIR_TENANCY}/octo-async-worker:${IMAGE_TAG:-latest}
           env:
             - name: OCTO_WORKER_REDIS_URL

@@ -31,6 +31,7 @@ spec:
     spec:
       automountServiceAccountToken: false
       securityContext:
+        fsGroup: 10001
         runAsNonRoot: true
         runAsUser: 10001
         runAsGroup: 10001
@@ -46,6 +47,7 @@ spec:
             - containerPort: 8090
               name: http
           securityContext:
+            readOnlyRootFilesystem: true
             allowPrivilegeEscalation: false
             capabilities:
               drop:
@@ -149,6 +151,8 @@ spec:
             - name: SELECTAI_TIMEOUT_SECONDS
               value: "30"
           volumeMounts:
+            - name: runtime-tmp
+              mountPath: /tmp
             - name: wallet
               mountPath: /opt/oracle/wallet
               readOnly: true
@@ -176,6 +180,8 @@ spec:
               cpu: "500m"
               memory: "512Mi"
       volumes:
+        - name: runtime-tmp
+          emptyDir: {}
         - name: wallet
           secret:
             secretName: octo-atp-wallet
