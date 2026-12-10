@@ -24,7 +24,7 @@ jobs:
         working-directory: shop/services/workflow-gateway
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           go-version-file: shop/services/workflow-gateway/go.mod
           cache-dependency-path: shop/services/workflow-gateway/go.sum
