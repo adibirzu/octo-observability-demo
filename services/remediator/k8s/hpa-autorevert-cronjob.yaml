@@ -22,8 +22,27 @@ spec:
         spec:
           serviceAccountName: remediator
           restartPolicy: OnFailure
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            fsGroup: 10001
+            seccompProfile:
+              type: RuntimeDefault
+          volumes:
+            - name: runtime-tmp
+              emptyDir: {}
           containers:
             - name: autorevert
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop:
+                  - ALL
+              volumeMounts:
+                - name: runtime-tmp
+                  mountPath: /tmp
               image: ${OCIR_REGION}.ocir.io/${OCIR_TENANCY}/octo-remediator:${IMAGE_TAG:-latest}
               command:
                 - python

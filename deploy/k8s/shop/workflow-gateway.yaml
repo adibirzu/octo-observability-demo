@@ -15,8 +15,21 @@ spec:
       labels:
         app: octo-workflow-gateway
     spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: workflow-gateway
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+              - ALL
           image: ${OCIR_REGION}.ocir.io/${OCIR_TENANCY}/octo-workflow-gateway:${IMAGE_TAG}
           ports:
             - containerPort: 8090
@@ -82,6 +95,8 @@ spec:
                   key: selectai-profile-name
                   optional: true
           volumeMounts:
+            - name: runtime-tmp
+              mountPath: /tmp
             - name: atp-wallet
               mountPath: /opt/oracle/wallet
               readOnly: true
@@ -94,6 +109,8 @@ spec:
       imagePullSecrets:
         - name: ocir-pull-secret
       volumes:
+        - name: runtime-tmp
+          emptyDir: {}
         - name: atp-wallet
           secret:
             secretName: octo-atp-wallet

@@ -35,3 +35,13 @@ Open at verification time. The list shows recent dependency updates.
 - Verify the container build and Kubernetes startup for the pinned release image.
 - Check demo data and trace readback separately from service readiness.
 - Review open dependency upgrades against each service's supported runtime.
+
+## 2026-12-10 status snapshot
+
+OCD-840 consolidation is based on `origin/main` at `7d502dc278eeadda8eebf10215ebfc25bb5d1210`.
+
+- Integrated stateless Kubernetes security contexts and their local contract tests.
+- Added optional OKE network and pool configuration, preserving main's portability and network defaults. Terraform state moves preserve existing network resource addresses; changing network mode or VCN ownership still requires an owner-reviewed plan. No live plan or deployment was performed.
+- Main already contains the Go and browser package dependency changes. Added the gateway error regression test and updated GitHub Actions versions; the existing source SBOM remains current for unchanged package inputs.
+- Locally verified: `make test` passed 1,032 tests with 10 skips in an isolated Python 3.12 environment; gateway Go tests and vet and browser-runner tests passed. `make sbom-check` passed. Provider behavior and release acceptance remain unverified.
+- `make verify` passed with warnings for skipped Kubernetes API discovery and separate non-Python suites. Browser-runner tests passed; collector YAML and pipeline checks passed, but the collector binary was unavailable. Review a fresh secret scan before any release.

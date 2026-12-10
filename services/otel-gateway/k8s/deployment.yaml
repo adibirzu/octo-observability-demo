@@ -52,8 +52,21 @@ spec:
       labels:
         app: otel-gateway
     spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: collector
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+              - ALL
           image: ${OCIR_REGION}.ocir.io/${OCIR_TENANCY}/octo-otel-gateway:${IMAGE_TAG:-latest}
           ports:
             - { name: otlp-grpc, containerPort: 4317 }
@@ -77,6 +90,8 @@ spec:
                   name: octo-apm
                   key: private-key
           volumeMounts:
+            - name: runtime-tmp
+              mountPath: /tmp
             - name: config
               mountPath: /etc/otelcol-contrib
           readinessProbe:
@@ -97,6 +112,8 @@ spec:
               cpu: "1"
               memory: "1Gi"
       volumes:
+        - name: runtime-tmp
+          emptyDir: {}
         - name: config
           configMap:
             name: otel-collector-config

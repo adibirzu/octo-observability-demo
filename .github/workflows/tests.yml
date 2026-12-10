@@ -23,7 +23,7 @@ jobs:
       run:
         working-directory: shop/services/workflow-gateway
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-go@v5
         with:
           go-version-file: shop/services/workflow-gateway/go.mod
@@ -71,8 +71,8 @@ jobs:
       run:
         working-directory: crm
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
           cache: pip
@@ -91,7 +91,7 @@ jobs:
       run:
         working-directory: shop
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with:
           node-version: "20"

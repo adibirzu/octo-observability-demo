@@ -165,6 +165,66 @@ variable "oke_kubernetes_version" {
   default = "v1.31.1"
 }
 
+variable "oke_node_pool_kubernetes_version" {
+  type        = string
+  default     = ""
+  description = "Kubernetes version for the primary OKE node pool. Empty falls back to oke_kubernetes_version."
+}
+
+variable "oke_cni_type" {
+  type        = string
+  default     = "OCI_VCN_IP_NATIVE"
+  description = "OKE pod networking CNI type (FLANNEL_OVERLAY | OCI_VCN_IP_NATIVE)."
+}
+
+variable "oke_pods_cidr" {
+  type        = string
+  default     = null
+  description = "Pods CIDR when oke_cni_type is FLANNEL_OVERLAY."
+}
+
+variable "oke_services_cidr" {
+  type        = string
+  default     = null
+  description = "Kubernetes services CIDR."
+}
+
+variable "oke_create_vcn" {
+  type        = bool
+  default     = true
+  description = "Create a dedicated VCN for OKE. Set false when reusing existing shared VCN/subnets."
+}
+
+variable "oke_existing_vcn_id" {
+  type    = string
+  default = ""
+}
+
+variable "oke_existing_k8s_api_subnet_id" {
+  type    = string
+  default = ""
+}
+
+variable "oke_existing_workers_subnet_id" {
+  type    = string
+  default = ""
+}
+
+variable "oke_existing_lb_subnet_id" {
+  type    = string
+  default = ""
+}
+
+variable "oke_existing_pods_subnet_id" {
+  type    = string
+  default = ""
+}
+
+variable "oke_endpoint_nsg_ids" {
+  type    = list(string)
+  default = []
+}
+
 variable "oke_vcn_cidr" {
   type        = string
   default     = null
@@ -175,6 +235,11 @@ variable "oke_api_endpoint_public" {
   type        = bool
   default     = true
   description = "Assign a public IP to the Kubernetes API endpoint. Set false when operators can reach the private API subnet."
+}
+
+variable "oke_node_pool_name" {
+  type    = string
+  default = ""
 }
 
 variable "oke_node_pool_size" {
@@ -209,7 +274,92 @@ variable "oke_node_image_id" {
   description = "OKE-managed node image OCID. Required when create_oke=true."
 }
 
+variable "oke_node_pool_nsg_ids" {
+  type    = list(string)
+  default = []
+}
+
+variable "oke_node_pool_labels" {
+  type    = map(string)
+  default = {}
+}
+
+variable "oke_cluster_freeform_tags" {
+  type = map(string)
+  default = {
+    "project" = "octo-apm-demo"
+  }
+}
+
+variable "oke_node_pool_freeform_tags" {
+  type = map(string)
+  default = {
+    "project" = "octo-apm-demo"
+  }
+}
+
 variable "oke_availability_domain_names" {
+  type    = list(string)
+  default = []
+}
+
+variable "oke_create_secondary_node_pool" {
+  type        = bool
+  default     = false
+  description = "Opt-in toggle for a secondary OKE node pool (pool-2)."
+}
+
+variable "oke_secondary_node_pool_name" {
+  type    = string
+  default = ""
+}
+
+variable "oke_secondary_node_pool_kubernetes_version" {
+  type    = string
+  default = ""
+}
+
+variable "oke_secondary_node_pool_size" {
+  type    = number
+  default = 1
+}
+
+variable "oke_secondary_node_shape" {
+  type    = string
+  default = "VM.Standard.E5.Flex"
+}
+
+variable "oke_secondary_node_ocpus" {
+  type    = number
+  default = 2
+}
+
+variable "oke_secondary_node_memory_gbs" {
+  type    = number
+  default = 16
+}
+
+variable "oke_secondary_node_boot_volume_gbs" {
+  type    = number
+  default = 100
+}
+
+variable "oke_secondary_node_image_id" {
+  type    = string
+  default = ""
+}
+
+variable "oke_secondary_node_pool_nsg_ids" {
+  type    = list(string)
+  default = []
+}
+
+variable "oke_secondary_node_pool_labels" {
+  type    = map(string)
+  default = {}
+}
+
+variable "oke_secondary_availability_domain_names" {
   type    = list(string)
   default = []
 }

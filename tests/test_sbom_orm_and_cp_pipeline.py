@@ -397,3 +397,47 @@ def test_root_terraform_keeps_example_host_defaults():
     for service in ("shop", "crm"):
         defaults = hcl_attributes(hcl_block_body(variables, f'variable "{service}_domain"'))
         assert defaults["default"] == f'"{service}.example.test"'
+
+
+def test_workflow_and_browser_tooling_dependencies():
+    for workflow_rel in (".github/workflows/tests.yml", ".github/workflows/orm-and-sbom-release.yml"):
+        workflow = yaml.safe_load((ROOT / workflow_rel).read_text())
+        uses = [
+            step["uses"]
+            for job in workflow["jobs"].values()
+            for step in job.get("steps", [])
+            if "uses" in step
+        ]
+        checkout_uses = [u for u in uses if u.startswith("actions/checkout@")]
+        python_uses = [u for u in uses if u.startswith("actions/setup-python@")]
+        assert checkout_uses and all(u == "actions/checkout@v7" for u in checkout_uses), (workflow_rel, checkout_uses)
+        assert python_uses and all(u == "actions/setup-python@v7" for u in python_uses), (workflow_rel, python_uses)
+
+    ocir_workflow = yaml.safe_load((ROOT / ".github/workflows/ocir-publish.yml").read_text())
+    ocir_uses = [
+        step["uses"]
+        for step in ocir_workflow["jobs"]["publish"]["steps"]
+        if "uses" in step
+    ]
+    ocir_checkouts = [u for u in ocir_uses if u.startswith("actions/checkout@")]
+    ocir_pythons = [u for u in ocir_uses if u.startswith("actions/setup-python@")]
+    assert ocir_checkouts == [
+        "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+    ]
+    assert ocir_pythons == [
+        "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+    ]
+
+    runner_pkg = json.loads((ROOT / "services/browser-runner/package.json").read_text())
+    runner_lock = json.loads((ROOT / "services/browser-runner/package-lock.json").read_text())
+    assert runner_pkg["dependencies"]["tsx"] == "4.22.4"
+    assert runner_lock["packages"]["node_modules/tsx"]["version"] == "4.22.4"
+    assert runner_lock["packages"]["node_modules/esbuild"]["version"] == "0.28.1"
+
+    shop_pkg = json.loads((ROOT / "shop/package.json").read_text())
+    shop_lock = json.loads((ROOT / "shop/package-lock.json").read_text())
+    assert shop_pkg["devDependencies"]["@playwright/test"] == "^1.61.0"
+    assert shop_lock["packages"]["node_modules/@playwright/test"]["version"] == "1.61.0"
+    assert shop_lock["packages"]["node_modules/playwright"]["version"] == "1.61.0"
+    assert shop_lock["packages"]["node_modules/playwright-core"]["version"] == "1.61.0"

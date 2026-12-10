@@ -258,10 +258,11 @@ module "stack_monitoring_atp" {
 }
 
 module "oke" {
-  source                          = "./modules/oke"
-  count                           = var.create_oke ? 1 : 0
-  compartment_id                  = var.compartment_id
-  cluster_name                    = var.oke_cluster_name
+  source         = "./modules/oke"
+  count          = var.create_oke ? 1 : 0
+  compartment_id = var.compartment_id
+  cluster_name   = var.oke_cluster_name
+
   kubernetes_version              = var.oke_kubernetes_version
   vcn_cidr                        = var.oke_vcn_cidr
   api_endpoint_public             = var.oke_api_endpoint_public
@@ -272,6 +273,35 @@ module "oke" {
   node_image_id                   = var.oke_node_image_id
   node_image_gc_bootstrap_enabled = var.oke_node_image_gc_bootstrap_enabled
   availability_domain_names       = var.oke_availability_domain_names
+
+  node_pool_kubernetes_version           = var.oke_node_pool_kubernetes_version
+  cni_type                               = var.oke_cni_type
+  pods_cidr                              = var.oke_pods_cidr
+  services_cidr                          = var.oke_services_cidr
+  create_vcn                             = var.oke_create_vcn
+  existing_vcn_id                        = var.oke_existing_vcn_id
+  existing_k8s_api_subnet_id             = var.oke_existing_k8s_api_subnet_id
+  existing_workers_subnet_id             = var.oke_existing_workers_subnet_id
+  existing_lb_subnet_id                  = var.oke_existing_lb_subnet_id
+  existing_pods_subnet_id                = var.oke_existing_pods_subnet_id
+  endpoint_nsg_ids                       = var.oke_endpoint_nsg_ids
+  node_pool_name                         = var.oke_node_pool_name
+  node_pool_nsg_ids                      = var.oke_node_pool_nsg_ids
+  initial_node_labels                    = var.oke_node_pool_labels
+  cluster_freeform_tags                  = var.oke_cluster_freeform_tags
+  node_pool_freeform_tags                = var.oke_node_pool_freeform_tags
+  create_secondary_node_pool             = var.oke_create_secondary_node_pool
+  secondary_node_pool_name               = var.oke_secondary_node_pool_name
+  secondary_node_pool_kubernetes_version = var.oke_secondary_node_pool_kubernetes_version
+  secondary_node_pool_size               = var.oke_secondary_node_pool_size
+  secondary_node_shape                   = var.oke_secondary_node_shape
+  secondary_node_ocpus                   = var.oke_secondary_node_ocpus
+  secondary_node_memory_gbs              = var.oke_secondary_node_memory_gbs
+  secondary_node_boot_volume_gbs         = var.oke_secondary_node_boot_volume_gbs
+  secondary_node_image_id                = var.oke_secondary_node_image_id
+  secondary_node_pool_nsg_ids            = var.oke_secondary_node_pool_nsg_ids
+  secondary_node_pool_labels             = var.oke_secondary_node_pool_labels
+  secondary_availability_domain_names    = var.oke_secondary_availability_domain_names
 }
 
 output "atp" {
@@ -320,10 +350,12 @@ output "stack_monitoring_atp_id" {
 
 output "oke" {
   value = var.create_oke ? {
-    cluster_id   = module.oke[0].cluster_id
-    cluster_name = module.oke[0].cluster_name
-    vcn_id       = module.oke[0].vcn_id
-    lb_subnet_id = module.oke[0].lb_subnet_id
+    cluster_id             = module.oke[0].cluster_id
+    cluster_name           = module.oke[0].cluster_name
+    node_pool_id           = module.oke[0].node_pool_id
+    secondary_node_pool_id = module.oke[0].secondary_node_pool_id
+    vcn_id                 = module.oke[0].vcn_id
+    lb_subnet_id           = module.oke[0].lb_subnet_id
   } : null
   description = "OKE coordinates. Use cluster_id with `oci ce cluster create-kubeconfig`."
 }
