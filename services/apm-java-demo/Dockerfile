@@ -32,7 +32,7 @@ RUN mvn -B -q package -DskipTests
 # one-time side-load command. The entrypoint gracefully skips the agent
 # if the jar is missing, so the app still serves traffic even before the
 # agent is attached.
-FROM docker.io/library/eclipse-temurin:21-jre
+FROM docker.io/library/eclipse-temurin:25-jre
 ENV LANG=C.UTF-8 \
     JAVA_TOOL_OPTIONS="-XX:+UseG1GC -XX:MaxRAMPercentage=75" \
     APP_HOME=/app \
