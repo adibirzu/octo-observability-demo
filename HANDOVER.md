@@ -45,3 +45,9 @@ OCD-840 consolidation is based on `origin/main` at `7d502dc278eeadda8eebf10215eb
 - Main already contains the Go and browser package dependency changes. Added the gateway error regression test and updated GitHub Actions versions; the existing source SBOM remains current for unchanged package inputs.
 - Locally verified: `make test` passed 1,032 tests with 10 skips in an isolated Python 3.12 environment; gateway Go tests and vet and browser-runner tests passed. `make sbom-check` passed. Provider behavior and release acceptance remain unverified.
 - `make verify` passed with warnings for skipped Kubernetes API discovery and separate non-Python suites. Browser-runner tests passed; collector YAML and pipeline checks passed, but the collector binary was unavailable. Review a fresh secret scan before any release.
+
+## 2026-12-10 AGY review follow-up
+
+- Existing-network OKE accepts a null VCN CIDR and requires the applicable network IDs; creating a VCN requires a CIDR. VCN tags follow the configured cluster tags. CI checkout and Python actions use commit pins.
+- Locally verified: a synthetic, refresh-disabled Terraform plan for the root stack succeeded in existing-network mode. Targeted plans rejected a missing CIDR for a new VCN and a blank native-CNI pod subnet. These plans do not verify real OCI resources or authorize deployment.
+- The current host's `make verify` encounters an incompatible MkDocs dependency (`pymdownx.twemoji_db` import). Re-run the gate in the previously documented isolated environment before release.

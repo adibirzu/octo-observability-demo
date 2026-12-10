@@ -1,4 +1,5 @@
 import re
+import shutil
 import subprocess
 from zipfile import ZipFile
 
@@ -77,6 +78,61 @@ def test_oke_network_uses_explicit_cidr_and_configurable_api_endpoint():
     assert inputs["api_endpoint_public"] == "var.oke_api_endpoint_public"
     assert "is_public_ip_enabled = var.api_endpoint_public" in module
     assert "prohibit_public_ip_on_vnic = !var.api_endpoint_public" in module
+
+
+def test_oke_null_cidr_is_allowed_only_when_reusing_network():
+    module = (ROOT / "deploy/terraform/modules/oke/main.tf").read_text()
+    cidr = hcl_block_body(module, 'variable "vcn_cidr"')
+    vcn = hcl_block_body(module, 'resource "oci_core_vcn" "this"')
+    assert hcl_attributes(cidr).get("nullable") != "false"
+    assert re.search(r"var\.vcn_cidr\s*==\s*null\s*\|\|", cidr)
+    assert re.search(r"var\.vcn_cidr\s*!=\s*null", vcn)
+
+
+def test_oke_null_cidr_plan_modes(tmp_path):
+    terraform = shutil.which("terraform")
+    openssl = shutil.which("openssl")
+    source = ROOT / "deploy/terraform"
+    if not terraform or not openssl or not (source / ".terraform/providers").is_dir():
+        pytest.skip("Terraform, OpenSSL and an initialized OCI provider are required")
+    stack = tmp_path / "terraform"
+    shutil.copytree(source, stack, ignore=shutil.ignore_patterns(".terraform", "*.tfstate*", "*.tfvars"))
+    (stack / ".terraform").symlink_to(source / ".terraform", target_is_directory=True)
+    key = tmp_path / "synthetic-key.pem"
+    subprocess.run([openssl, "genrsa", "-out", str(key), "2048"], check=True, capture_output=True)
+    (stack / "test-provider.tf").write_text(f'''provider "oci" {{
+  tenancy_ocid = "synthetic-tenancy"
+  user_ocid = "synthetic-user"
+  fingerprint = "00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00"
+  private_key_path = "{key}"
+  region = "us-phoenix-1"
+}}
+''')
+    (stack / "test.tfvars").write_text('''
+compartment_id = "synthetic-compartment"
+waf_log_group_id = "synthetic-log"
+la_namespace = "synthetic"
+la_log_group_id = "synthetic-log"
+create_oke = true
+oke_create_vcn = false
+oke_vcn_cidr = null
+oke_node_image_id = "synthetic-image"
+oke_availability_domain_names = ["synthetic-ad"]
+oke_existing_vcn_id = "synthetic-vcn"
+oke_existing_k8s_api_subnet_id = "synthetic-api"
+oke_existing_workers_subnet_id = "synthetic-workers"
+oke_existing_lb_subnet_id = "synthetic-lb"
+oke_existing_pods_subnet_id = "synthetic-pods"
+''')
+    command = [terraform, f"-chdir={stack}", "plan", "-refresh=false", "-input=false", "-no-color", "-var-file=test.tfvars"]
+    reuse = subprocess.run(command, capture_output=True, text=True, timeout=60)
+    assert reuse.returncode == 0, reuse.stdout + reuse.stderr
+    create = subprocess.run(
+        [*command, "-target=module.oke[0].oci_core_vcn.this", "-var=oke_create_vcn=true"],
+        capture_output=True, text=True, timeout=60,
+    )
+    assert create.returncode != 0
+    assert "Provide vcn_cidr when create_vcn is true." in create.stderr
 
 
 @pytest.mark.parametrize(("source", "packager", "filename"), STACKS)

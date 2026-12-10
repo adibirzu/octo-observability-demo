@@ -117,10 +117,9 @@ variable "endpoint_nsg_ids" {
 }
 
 variable "vcn_cidr" {
-  type     = string
-  nullable = false
+  type = string
   validation {
-    condition = try(
+    condition = var.vcn_cidr == null || try(
       cidrhost(var.vcn_cidr, 0) == split("/", var.vcn_cidr)[0] &&
       can(cidrnetmask(var.vcn_cidr)) && can(cidrsubnet(var.vcn_cidr, 8, 2)),
       false,
@@ -327,8 +326,13 @@ resource "oci_core_vcn" "this" {
   display_name   = "${var.cluster_name}-vcn"
   dns_label      = substr(replace(var.cluster_name, "-", ""), 0, 15)
 
-  freeform_tags = {
-    "project" = "octo-apm-demo"
+  freeform_tags = var.cluster_freeform_tags
+
+  lifecycle {
+    precondition {
+      condition     = var.vcn_cidr != null
+      error_message = "Provide vcn_cidr when create_vcn is true."
+    }
   }
 }
 
@@ -402,7 +406,7 @@ resource "oci_core_subnet" "k8s_api" {
   count                      = var.create_vcn ? 1 : 0
   compartment_id             = var.compartment_id
   vcn_id                     = oci_core_vcn.this[0].id
-  cidr_block                 = cidrsubnet(var.vcn_cidr, 8, 0)
+  cidr_block                 = try(cidrsubnet(var.vcn_cidr, 8, 0), null)
   display_name               = "${var.cluster_name}-k8s-api"
   dns_label                  = "api"
   route_table_id             = var.api_endpoint_public ? oci_core_route_table.public[0].id : oci_core_route_table.private[0].id
@@ -413,7 +417,7 @@ resource "oci_core_subnet" "workers" {
   count                      = var.create_vcn ? 1 : 0
   compartment_id             = var.compartment_id
   vcn_id                     = oci_core_vcn.this[0].id
-  cidr_block                 = cidrsubnet(var.vcn_cidr, 8, 1)
+  cidr_block                 = try(cidrsubnet(var.vcn_cidr, 8, 1), null)
   display_name               = "${var.cluster_name}-workers"
   dns_label                  = "workers"
   route_table_id             = oci_core_route_table.private[0].id
@@ -424,7 +428,7 @@ resource "oci_core_subnet" "load_balancers" {
   count                      = var.create_vcn ? 1 : 0
   compartment_id             = var.compartment_id
   vcn_id                     = oci_core_vcn.this[0].id
-  cidr_block                 = cidrsubnet(var.vcn_cidr, 8, 2)
+  cidr_block                 = try(cidrsubnet(var.vcn_cidr, 8, 2), null)
   display_name               = "${var.cluster_name}-lb"
   dns_label                  = "lb"
   route_table_id             = oci_core_route_table.public[0].id
@@ -435,7 +439,7 @@ resource "oci_core_subnet" "pods" {
   count                      = var.create_vcn && var.cni_type == "OCI_VCN_IP_NATIVE" ? 1 : 0
   compartment_id             = var.compartment_id
   vcn_id                     = oci_core_vcn.this[0].id
-  cidr_block                 = cidrsubnet(var.vcn_cidr, 6, 1)
+  cidr_block                 = try(cidrsubnet(var.vcn_cidr, 6, 1), null)
   display_name               = "${var.cluster_name}-pods"
   dns_label                  = "pods"
   route_table_id             = oci_core_route_table.private[0].id
@@ -452,6 +456,29 @@ resource "oci_containerengine_cluster" "this" {
   vcn_id             = local.vcn_id
   kubernetes_version = var.kubernetes_version
   type               = "ENHANCED_CLUSTER"
+
+  lifecycle {
+    precondition {
+      condition     = var.create_vcn || try(length(trimspace(var.existing_vcn_id)) > 0, false)
+      error_message = "Provide existing_vcn_id when create_vcn is false."
+    }
+    precondition {
+      condition     = var.create_vcn || try(length(trimspace(var.existing_k8s_api_subnet_id)) > 0, false)
+      error_message = "Provide existing_k8s_api_subnet_id when create_vcn is false."
+    }
+    precondition {
+      condition     = var.create_vcn || try(length(trimspace(var.existing_workers_subnet_id)) > 0, false)
+      error_message = "Provide existing_workers_subnet_id when create_vcn is false."
+    }
+    precondition {
+      condition     = var.create_vcn || try(length(trimspace(var.existing_lb_subnet_id)) > 0, false)
+      error_message = "Provide existing_lb_subnet_id when create_vcn is false."
+    }
+    precondition {
+      condition     = var.create_vcn || var.cni_type != "OCI_VCN_IP_NATIVE" || try(length(trimspace(var.existing_pods_subnet_id)) > 0, false)
+      error_message = "Provide existing_pods_subnet_id when create_vcn is false and cni_type is OCI_VCN_IP_NATIVE."
+    }
+  }
 
   endpoint_config {
     subnet_id            = local.k8s_api_subnet_id

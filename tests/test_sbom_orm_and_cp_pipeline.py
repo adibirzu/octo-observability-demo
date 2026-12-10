@@ -410,8 +410,8 @@ def test_workflow_and_browser_tooling_dependencies():
         ]
         checkout_uses = [u for u in uses if u.startswith("actions/checkout@")]
         python_uses = [u for u in uses if u.startswith("actions/setup-python@")]
-        assert checkout_uses and all(u == "actions/checkout@v7" for u in checkout_uses), (workflow_rel, checkout_uses)
-        assert python_uses and all(u == "actions/setup-python@v7" for u in python_uses), (workflow_rel, python_uses)
+        assert checkout_uses and all(u == "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1" for u in checkout_uses), (workflow_rel, checkout_uses)
+        assert python_uses and all(u == "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0" for u in python_uses), (workflow_rel, python_uses)
 
     ocir_workflow = yaml.safe_load((ROOT / ".github/workflows/ocir-publish.yml").read_text())
     ocir_uses = [
