@@ -1,6 +1,6 @@
 # OCTO Drone Shop — AI Studio (GenAI multi-agent) service
 # Build x86_64 on the control-plane VM (Apple Silicon dev box must not QEMU-build).
-FROM python:3.12-slim
+FROM python:3.15-slim
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
